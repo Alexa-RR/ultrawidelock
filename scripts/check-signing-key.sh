@@ -83,8 +83,10 @@ check_key() {
 	# A relative path is resolved against the MCUboot repository
 	# (boot/zephyr/CMakeLists.txt:428) and lands back on the demo key without
 	# saying so, which is the exact failure this file exists to stop.
+	# A drive-letter path (C:/... or C:\...) is absolute on Windows, where
+	# this runs under Git bash and CMake hands the path through verbatim.
 	case "$path" in
-	/*) ;;
+	/*|[A-Za-z]:/*|[A-Za-z]:\\*) ;;
 	*)
 		refuse "The signing key path must be ABSOLUTE. A relative one resolves inside the MCUboot repository and silently becomes the demo key. Refusing to build." \
 			"key: $path" \

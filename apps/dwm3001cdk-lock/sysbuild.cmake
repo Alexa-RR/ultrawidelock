@@ -52,8 +52,20 @@ endif()
 # otherwise fall through to the demo key.
 set(sign_key_checker "${CMAKE_CURRENT_LIST_DIR}/../../scripts/check-signing-key.sh")
 
+# Launched through bash rather than directly: Windows cannot exec a shebang
+# script from execute_process at all. HINTS is load-bearing on Windows -- it is
+# searched before the system PATH, which is where WSL's bash.exe lives; that
+# one boots a Linux VM whose filesystem does not contain this repo's paths.
+find_program(ULTRAWIDELOCK_BASH bash
+	HINTS "C:/Program Files/Git/bin" "C:/Program Files/Git/usr/bin")
+if(NOT ULTRAWIDELOCK_BASH)
+	message(FATAL_ERROR
+		"bash not found, so the signing-key check cannot run. On Windows, "
+		"install Git for Windows (it provides bash).")
+endif()
+
 execute_process(
-	COMMAND "${sign_key_checker}" "${SB_CONFIG_BOOT_SIGNATURE_KEY_FILE}"
+	COMMAND "${ULTRAWIDELOCK_BASH}" "${sign_key_checker}" "${SB_CONFIG_BOOT_SIGNATURE_KEY_FILE}"
 	RESULT_VARIABLE sign_key_result
 	ERROR_VARIABLE sign_key_error)
 
